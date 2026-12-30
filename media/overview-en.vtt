@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:04.600 line:77%
+How can an underwater robot tell which depth estimates to trust?
+
+00:00:05.000 --> 00:00:10.200 line:78%
+A depth model can assign distances to open water, creating surfaces that do not exist.
+
+00:00:10.550 --> 00:00:14.350 line:78%
+Even a map with the right shape can have the wrong scale.
+
+00:00:14.750 --> 00:00:20.500 line:78%
+RIFT combines monocular vision with sparse acoustic ranges to recover metric 3-D maps.
+
+00:00:21.250 --> 00:00:26.500 line:78%
+RIFT starts with a frozen visual model that predicts relative depth from a sequence of images.
+
+00:00:26.950 --> 00:00:32.500 line:78%
+Three steps decide what to keep, how the camera moved, and how large the scene is.
+
+00:00:33.250 --> 00:00:39.700 line:78%
+First, a learned gate identifies rays that reach a visible surface. Open water is left out of the map.
+
+00:00:40.150 --> 00:00:46.700 line:78%
+Then, parallax anchoring tracks matching features across views and uses their changing positions to estimate camera translation.
+
+00:00:47.300 --> 00:00:52.350 line:78%
+A sonar echo gives a distance, but its exact direction within the beam is unknown.
+
+00:00:52.700 --> 00:00:57.400 line:78%
+RIFT tests different scales to find which points lie inside each beam.
+
+00:00:57.600 --> 00:01:00.650 line:78%
+Even a missing echo helps narrow the choice.
+
+00:01:01.400 --> 00:01:06.150 line:89%
+Here, the robot moves through a simulated pool. Watch the two views on the right.
+
+00:01:06.400 --> 00:01:08.500 line:89%
+The upper view shows the simulated input.
+
+00:01:08.600 --> 00:01:12.450 line:89%
+The lower view provides a clear-water reference from the same camera pose.
+
+00:01:12.650 --> 00:01:18.650 line:89%
+As new surfaces come into view, the map grows along the estimated camera path, shown in gold.
+
+00:01:19.100 --> 00:01:24.550 line:89%
+The white line gives the reference path for the same sequence of 168 frames.
+
+00:01:25.200 --> 00:01:30.350 line:78%
+Across 54 simulated windows, both methods used the same images and ranges.
+
+00:01:30.800 --> 00:01:37.650 line:78%
+At a tolerance of 5 cm, set calibration raised the map F-score from about 51% to 57%.
+
+00:01:38.250 --> 00:01:43.700 line:78%
+For the pool study, a laser scan of the drained pool provided a geometric reference.
+
+00:01:44.150 --> 00:01:46.950 line:78%
+After refilling, a tracked robot recorded video.
+
+00:01:47.350 --> 00:01:51.950 line:78%
+This replay shows seven segments of real pool video at their original speed.
+
+00:01:52.200 --> 00:01:55.750 line:14%
+Each segment was reconstructed separately, then aligned.
+
+00:01:56.000 --> 00:02:01.250 line:80%
+All six methods now share the same viewpoint and video frames, with RIFT at the top left.
+
+00:02:03.400 --> 00:02:06.550 line:80%
+Gold lines show each estimated camera path.
+
+00:02:09.300 --> 00:02:15.000 line:78%
+Across the seven segments, the visual estimate had a mean scale discrepancy of 8.45%.
+
+00:02:16.450 --> 00:02:18.950 line:78%
+That fell to 1.36%.
+
+00:02:20.150 --> 00:02:24.600 line:78%
+Explore the reconstructed scenes and compare the methods on the project page.

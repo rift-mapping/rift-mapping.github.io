@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RIFT · Feed-Forward Visual–Acoustic 3-D Mapping for Underwater Robots</title>
+<meta name="description" content="Watch an underwater robot map a pool, scrub its camera trajectory in 3-D, and compare seven methods with RIFT's experimental results.">
+<meta property="og:title" content="RIFT | Underwater robot mapping"><meta property="og:image" content="https://rift-mapping.github.io/media/overview.jpg?v=6">
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css?v=3"><link rel="stylesheet" href="results.css">
+<script defer src="explorer.js?v=9"></script><script defer src="results.js"></script>
+</head>
+<body>
+<header id="top"><nav class="wide"><a class="wordmark" href="./" aria-label="RIFT home"><img src="mark.svg" width="37" height="33" alt="">RIFT</a>
+<div class="navlinks"><a href="#video-abstract">Video</a><a href="#explorer">3D explorer</a><a href="#method">Method</a><a href="#results">Results</a></div>
+<a class="repo" href="https://github.com/rift-mapping/rift-mapping.github.io" target="_blank" rel="noopener">Website source <span aria-hidden="true">↗</span></a>
+</nav></header>
+<main>
+<section class="wide intro" id="video-abstract">
+<h1><span>RIFT:</span> Feed-Forward Visual–Acoustic 3-D Mapping for Underwater Robots</h1>
+<div class="deck"><p>Watch RIFT map a simulated pool and reconstruct a real pool from onboard video.</p><a href="#explorer">Explore the point cloud <span aria-hidden="true">↓</span></a></div>
+<figure class="player">
+<div class="film-body"><div class="screen">
+<video id="film" controls playsinline preload="metadata" width="1920" height="1080" poster="media/overview.jpg?v=6" aria-label="RIFT research overview" aria-describedby="film-note" src="media/rift-overview.mp4?v=9">
+<track kind="captions" src="media/overview-en.vtt?v=8" srclang="en" label="English">
+<track kind="subtitles" src="media/overview-zh.vtt?v=8" srclang="zh-Hans" label="简体中文">
+Your browser does not support embedded video.
+</video>
+<button class="watch" type="button" aria-label="Play the RIFT overview"><svg viewBox="0 0 26 28" width="23" height="25" fill="currentColor" aria-hidden="true"><path d="M4 2.8Q4 .8 6 2L24 13Q25.5 14 24 15L6 26Q4 27 4 25Z"/></svg></button>
+</div>
+<div id="spoken" hidden></div></div>
+<div class="film-index" aria-label="Video chapters" role="group">
+<div class="index-head"><h2>Chapters</h2><span>2:25</span></div>
+<div class="index-list">
+<button type="button" data-at="0" aria-current="true"><span>0:00</span>Introduction</button>
+<button type="button" data-at="21"><span>0:21</span>Method</button>
+<button type="button" data-at="61"><span>1:01</span>Simulation</button>
+<button type="button" data-at="98"><span>1:38</span>Experiment setup</button>
+<button type="button" data-at="111"><span>1:51</span>Pool trial</button>
+<button type="button" data-at="116"><span>1:56</span>Six methods</button>
+<button type="button" data-at="129"><span>2:09</span>Results</button>
+</div>
+</div>
+<figcaption id="film-note">
+<a id="short-link" href="media/rift-pool.mp4?v=6"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M4 2 18 10 4 18Z"/></svg>Watch the pool replay <span>18 s</span></a>
+<label class="cc-select">Subtitles <select id="language" aria-label="Subtitles"><option value="-1">Off</option><option value="0">English</option><option value="1">简体中文</option></select></label>
+<a class="download" href="media/rift-overview.mp4?v=9" download="RIFT-Overview.mp4">Download overview <span>MP4 ↓</span></a>
+</figcaption>
+</figure>
+<dialog id="pool-dialog" aria-labelledby="short-title">
+<div class="short-head"><h2 id="short-title">Pool replay <span>18 s</span></h2><button type="button" aria-label="Close pool replay">×</button></div>
+<video id="pool-film" controls playsinline width="1920" height="1080" preload="none" src="media/rift-pool.mp4?v=6" aria-label="RIFT pool replay followed by six synchronized point clouds"></video>
+<div class="short-foot"><span>0:00 RIFT &nbsp; · &nbsp; 0:05 Six methods, shared view</span><a href="media/rift-pool.mp4?v=6" download="RIFT-Pool-1.mp4">Download MP4 ↓</a></div>
+</dialog>
+</section>
+<section id="explorer" aria-labelledby="explorer-title"><div class="wide">
+<div class="ex-lead"><div><h2 id="explorer-title">Explore the reconstruction</h2><p>Scrub 18 seconds of pool footage or jump to a segment. Drag the map to rotate it, then scroll or pinch to zoom.</p></div><a class="cmp" href="compare.html?v=4">Compare layers by segment ↗</a></div>
+<div id="desk">
+<div class="pick" aria-label="Reconstruction method" role="group">
+<button data-method="rift" aria-pressed="true">RIFT (ours)</button><button data-method="da3">DA3</button><button data-method="vggt">VGGT</button><button data-method="omega">VGGT-Ω</button><button data-method="map">MapAnything</button><button data-method="wat">Wat3R</button><button data-method="cut">CUT3R</button></div>
+<div class="space" id="viewport">
+<canvas id="grid" aria-hidden="true"></canvas><canvas id="cloud" aria-hidden="true"></canvas><canvas id="route" tabindex="0" aria-label="Point cloud. Use arrow keys to rotate, plus and minus to zoom, and Home to reset the view."></canvas>
+<div id="views"><button data-view="orbit" aria-pressed="true">Oblique</button><button data-view="top">Top</button><button data-view="side">Side</button><button id="reset" title="Reset view" aria-label="Reset view">⟲</button></div>
+<div id="context"><span id="segname">Segment 7 / 7</span><span id="clock">17.97 / 18.00 s</span></div>
+<div id="info"><span class="keyline"></span><span id="pathkey">RIFT path</span></div>
+<div id="cam"><video id="inset" muted playsinline preload="none" width="768" height="432" aria-label="Onboard video synchronized to the trajectory"></video><span>ONBOARD</span></div>
+<div id="wait" role="status">Loading 3D data…</div>
+</div>
+<div id="bar">
+<button id="play" disabled title="Play or pause" aria-label="Play"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6 3L21 12L6 21Z"/></svg></button>
+<div class="timeline"><div id="bands"></div><input id="time" type="range" min="0" max="539" step="1" value="539" aria-label="Pool replay time"></div>
+<select aria-label="Playback speed" id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+</div>
+<div class="options"><div id="chapters" role="group" aria-label="Jump to a segment"></div>
+<div class="selopts"><label><input type="checkbox" id="grow" checked> Build over time</label><label><input type="checkbox" id="color"> Camera colors</label><label><input type="checkbox" id="camera" checked> Video</label></div>
+</div>
+</div>
+<div class="ex-note"><p id="replay-status" role="status" hidden></p><details><summary>How to read the replay</summary>
+<p>Seven segments from the pool recording contribute 540 frames at 30 fps. The replay lasts 18 seconds. The source clock jumps between segments, which span 28.00 to 74.90 seconds of the original video. The wireframe shows the camera position and viewing direction.</p>
+<p>RIFT combines the jointly trained gate, PA+, acoustic set calibration, and multiview pruning. Matching features and depth in boundary views places each segment in a shared coordinate system while preserving its scale and internal motion.</p>
+<p>The six comparison methods use the same segment transforms for display. The <a href="compare.html?v=4">segment viewer</a> shows each reconstruction registered separately to the pool scan. Reported metrics use these separate evaluations. The animation replays offline reconstructions.</p>
+<p><span id="methodnote">Gold traces the RIFT camera path. White dots mark segment starts.</span> <span id="join-note">Transitions between trajectory segments are smoothed for display only.</span></p>
+</details></div>
+</div></section>
+<section id="method" class="rift-paper" aria-labelledby="rp-method-title">
+<div class="rp-inner">
+<h2 id="rp-method-title">Method</h2>
+<p class="rp-intro">RIFT takes its name from the gap between model predictions and sensor measurements. A single pass through Depth Anything 3 provides relative depth and camera rotations for eight frames. RIFT uses matched image points to estimate translation and three acoustic beams to recover metric scale. A learned gate selects which surfaces enter the map.</p>
+<p style="margin:0 0 32px"><a class="cmp" href="simulation.html">Explore a simulated pool in 3D <span aria-hidden="true">↗</span></a></p>
+
+
+
+
+
+
+<div class="rp-gallery">
+<h3>Figure gallery</h3>
+<div class="rp-controls" data-tabs="fig"><div role="tablist" aria-label="Figure groups" class="rp-tabs">
+<button type="button" role="tab" id="rp-fig-t0" aria-controls="rp-fig-p0" aria-selected="true" tabindex="0">Pool reconstructions</button>
+<button type="button" role="tab" id="rp-fig-t1" aria-controls="rp-fig-p1" aria-selected="false" tabindex="-1">Surface selection and scale</button>
+<button type="button" role="tab" id="rp-fig-t2" aria-controls="rp-fig-p2" aria-selected="false" tabindex="-1">Camera motion</button>
+
+</div></div>
+<div class="rp-panel rp-pair" id="rp-fig-p0" aria-labelledby="rp-fig-t0" role="tabpanel">
+<figure class="rp-figure">
+<a class="rp-enlarge" href="figures/fig07.png" data-figure="7" aria-label="Enlarge Figure 7. Matched camera views">
+<img width="1440" height="636" loading="lazy" decoding="async" src="figures/fig07_sm.webp" alt="Pool images at 32.0, 33.7 and 46.5 seconds alongside the registered model, reference depth and RIFT reconstruction.">
+</a>
+<figcaption><span><span class="rp-number">Fig. 7</span>Matched camera views</span>
+<a class="rp-open" data-figure="7" href="figures/fig07.png" aria-label="Open Figure 7 at full resolution"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m-6 0 6-6M10 20H4v-6m6 0-6 6"/></svg><span>Expand</span></a>
+</figcaption></figure>
+<figure class="rp-figure">
+<a class="rp-enlarge" href="figures/fig08.png" data-figure="8" aria-label="Enlarge Figure 8. Reconstruction errors">
+<img width="1440" height="456" loading="lazy" decoding="async" src="figures/fig08_sm.webp" alt="Red marks points farther than 10 cm from the scanned pool surface in segments 1 and 3.">
+</a>
+<figcaption><span><span class="rp-number">Fig. 8</span>Reconstruction errors</span>
+<a class="rp-open" data-figure="8" href="figures/fig08.png" aria-label="Open Figure 8 at full resolution"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m-6 0 6-6M10 20H4v-6m6 0-6 6"/></svg><span>Expand</span></a>
+</figcaption></figure>
+</div>
+<div class="rp-panel rp-pair" id="rp-fig-p1" aria-labelledby="rp-fig-t1" role="tabpanel">
+
+
+
+
+
+
+
+<figure class="rp-figure">
+<a class="rp-enlarge" href="figures/fig04.png" data-figure="4" aria-label="Enlarge Figure 4. Surface selection">
+<img width="1440" height="610" loading="lazy" decoding="async" src="figures/fig04_sm.webp" alt="Simulation and pool masks compare the RIFT gate with alternative ways to reject water while preserving surfaces.">
+</a>
+<figcaption><span><span class="rp-number">Fig. 4</span>Surface selection</span>
+<a class="rp-open" data-figure="4" href="figures/fig04.png" aria-label="Open Figure 4 at full resolution"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m-6 0 6-6M10 20H4v-6m6 0-6 6"/></svg><span>Expand</span></a>
+</figcaption></figure>
+<figure class="rp-figure">
+<a class="rp-enlarge" href="figures/fig02.png" data-figure="2" aria-label="Enlarge Figure 2. Acoustic set calibration">
+<img width="1440" height="422" loading="lazy" decoding="async" src="figures/fig02_sm.webp" alt="Changing the scale moves a camera ray into or out of the acoustic beam. Echo costs reveal one or two plausible scales.">
+</a>
+<figcaption><span><span class="rp-number">Fig. 2</span>Acoustic set calibration</span>
+<a class="rp-open" data-figure="2" href="figures/fig02.png" aria-label="Open Figure 2 at full resolution"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m-6 0 6-6M10 20H4v-6m6 0-6 6"/></svg><span>Expand</span></a>
+</figcaption></figure>
+</div>
+<div class="rp-panel rp-pair" id="rp-fig-p2" aria-labelledby="rp-fig-t2" role="tabpanel">
+<figure class="rp-figure">
+<a class="rp-enlarge" href="figures/fig05.png" data-figure="5" aria-label="Enlarge Figure 5. Short and long camera paths">
+<img width="1440" height="323" loading="lazy" decoding="async" src="figures/fig05_sm.webp" alt="Reference and estimated paths for eight-frame windows and full trajectories. The labels report errors in centimeters.">
+</a>
+<figcaption><span><span class="rp-number">Fig. 5</span>Short and long camera paths</span>
+<a class="rp-open" data-figure="5" href="figures/fig05.png" aria-label="Open Figure 5 at full resolution"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m-6 0 6-6M10 20H4v-6m6 0-6 6"/></svg><span>Expand</span></a>
+</figcaption></figure>
+<figure class="rp-figure">
+<a class="rp-enlarge" href="figures/fig06.png" data-figure="6" aria-label="Enlarge Figure 6. Three simulated pool runs">
+<img width="1440" height="414" loading="lazy" decoding="async" src="figures/fig06_sm.webp" alt="Reference and RIFT paths over height-colored point clouds for Pool 1 trajectories 04, 03 and 01.">
+</a>
+<figcaption><span><span class="rp-number">Fig. 6</span>Three simulated pool runs</span>
+<a class="rp-open" data-figure="6" href="figures/fig06.png" aria-label="Open Figure 6 at full resolution"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m-6 0 6-6M10 20H4v-6m6 0-6 6"/></svg><span>Expand</span></a>
+</figcaption></figure>
+</div>
+</div>
+</div>
+<dialog id="rp-zoom" aria-labelledby="rp-zoom-title">
+<div class="rp-zoom-top">
+<strong id="rp-zoom-title">Figure</strong>
+<div class="rp-zoom-actions">
+<button type="button" data-zoom-size aria-pressed="false">100%</button>
+<a href="#" data-zoom-file target="_blank" rel="noopener">PNG</a>
+<button type="button" data-zoom-close aria-label="Close image" autofocus><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+</div></div>
+<div class="rp-zoom-image" tabindex="0" aria-label="Full figure"><img alt=""></div>
+<p class="rp-zoom-caption"></p>
+</dialog>
+</section>
+<section id="results" class="rift-paper" aria-labelledby="rp-results-title">
+<div class="rp-inner">
+<h2 id="rp-results-title">Results</h2>
+<div class="rp-controls" data-tabs="tab"><div role="tablist" aria-label="Benchmark tables" class="rp-tabs">
+<button type="button" role="tab" id="rp-tab-t0" aria-controls="rp-tab-p0" aria-selected="true" tabindex="0">Simulation</button>
+<button type="button" role="tab" id="rp-tab-t1" aria-controls="rp-tab-p1" aria-selected="false" tabindex="-1">Held-out paths</button>
+<button type="button" role="tab" id="rp-tab-t2" aria-controls="rp-tab-p2" aria-selected="false" tabindex="-1">Ablation</button>
+<button type="button" role="tab" id="rp-tab-t3" aria-controls="rp-tab-p3" aria-selected="false" tabindex="-1">Scale estimation</button>
+<button type="button" role="tab" id="rp-tab-t4" aria-controls="rp-tab-p4" aria-selected="false" tabindex="-1">Range sensitivity</button>
+<button type="button" role="tab" id="rp-tab-t5" aria-controls="rp-tab-p5" aria-selected="false" tabindex="-1">Pool video</button>
+<button type="button" role="tab" id="rp-tab-t6" aria-controls="rp-tab-p6" aria-selected="false" tabindex="-1">Runtime</button>
+</div></div>
+<div class="rp-panel rp-table-panel" id="rp-tab-p0" aria-labelledby="rp-tab-t0" role="tabpanel">
+<p class="rp-finding">RIFT achieved 57.20% F₁ and 0.43 cm absolute trajectory error on 54 simulated windows. These windows span two particle densities. The 27 clear-water windows form a separate comparison set.</p>
+<div class="rp-scroll" tabindex="0" role="region" aria-label="Simulation"><table class="rift-data">
+<caption><span>Table I. Metric reconstruction on 54 development windows. AUC, P, R, and F₁ are percentages. ATE and CD are in centimeters.</span></caption>
+<colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="1"></colgroup><colgroup span="4"></colgroup>
+<thead>
+<tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="2">Camera motion</th><th scope="colgroup" colspan="1">Scale</th><th scope="colgroup" colspan="4">Map reconstruction</th></tr>
+<tr><th scope="col">AUC ↑</th><th scope="col">ATE ↓</th><th scope="col">e<sub>α</sub> ↓</th><th scope="col">P ↑</th><th scope="col">R ↑</th><th scope="col">F₁ ↑</th><th scope="col">CD ↓</th></tr></thead>
+<tbody>
+<tr><th scope="row">DA3</th><td>72.43</td><td>0.96</td><td>84.58</td><td>4.17</td><td>4.67</td><td>4.20</td><td>52.25</td></tr>
+<tr><th scope="row">VGGT</th><td>81.74</td><td>0.83</td><td><u>42.52</u></td><td>6.61</td><td>11.17</td><td>7.46</td><td><u>37.25</u></td></tr>
+<tr><th scope="row">VGGT-Ω</th><td><u>83.34</u></td><td><u>0.75</u></td><td>51.81</td><td><u>9.09</u></td><td><u>11.74</u></td><td><u>9.95</u></td><td>39.11</td></tr>
+<tr><th scope="row">MapAnything</th><td>70.81</td><td>1.40</td><td>189.70</td><td>0.02</td><td>0.09</td><td>0.03</td><td>437.09</td></tr>
+<tr><th scope="row">Wat3R</th><td>81.32</td><td>0.96</td><td>76.09</td><td>2.64</td><td>1.72</td><td>1.87</td><td>57.71</td></tr>
+<tr><th scope="row">CUT3R</th><td>70.30</td><td>1.39</td><td>101.78</td><td>1.89</td><td>6.03</td><td>2.63</td><td>170.40</td></tr>
+<tr class="ours"><th scope="row">RIFT (ours)</th><td><strong>92.94</strong></td><td><strong>0.43</strong></td><td><strong>7.60</strong></td><td><strong>55.06</strong></td><td><strong>61.48</strong></td><td><strong>57.20</strong></td><td><strong>12.15</strong></td></tr>
+</tbody></table></div>
+<p class="rp-rank"><strong>Best</strong> &nbsp; <u>Second best</u> &nbsp; · &nbsp; ↑ Higher is better &nbsp; ↓ Lower is better</p>
+</div>
+<div class="rp-panel rp-table-panel" id="rp-tab-p1" aria-labelledby="rp-tab-t1" role="tabpanel">
+<p class="rp-finding">RIFT improved F₁ on all six held-out trajectories. Across 393 successful windows, mean trajectory error rose from 1.31 to 1.61 cm.</p>
+<div class="rp-scroll" tabindex="0" role="region" aria-label="Held-out paths"><table class="rift-data">
+<caption><span>Table II. Paired results on six held-out trajectories. Support counts successful windows out of all attempts. Rankings compare the two methods within each row.</span></caption>
+<colgroup span="1"></colgroup><colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+<thead>
+<tr><th scope="col" rowspan="2">Trajectory</th><th scope="col" rowspan="2">Support</th><th scope="colgroup" colspan="2">F₁ at 5 cm (%) ↑</th><th scope="colgroup" colspan="2">ATE (cm) ↓</th></tr>
+<tr><th scope="col">DA3</th><th scope="col">RIFT (ours)</th><th scope="col">DA3</th><th scope="col">RIFT (ours)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Tank 03</th><td>58/66</td><td><u>0.92</u></td><td><strong>29.33</strong></td><td><u>1.70</u></td><td><strong>1.61</strong></td></tr>
+<tr><th scope="row">Tank 04</th><td>68/84</td><td><u>0.97</u></td><td><strong>29.37</strong></td><td><strong>1.58</strong></td><td><u>2.95</u></td></tr>
+<tr><th scope="row">Tank 05</th><td>79/90</td><td><u>9.57</u></td><td><strong>35.09</strong></td><td><strong>2.02</strong></td><td><u>3.17</u></td></tr>
+<tr><th scope="row">Pool 2, 03</th><td>56/56</td><td><u>0.74</u></td><td><strong>46.08</strong></td><td><strong>0.42</strong></td><td><u>0.45</u></td></tr>
+<tr><th scope="row">Pool 2, 04</th><td>62/62</td><td><u>0.89</u></td><td><strong>49.45</strong></td><td><u>0.35</u></td><td><strong>0.30</strong></td></tr>
+<tr><th scope="row">Pool 2, 05</th><td>70/76</td><td><u>11.99</u></td><td><strong>51.02</strong></td><td><u>1.48</u></td><td><strong>0.66</strong></td></tr>
+<tr><th scope="row">Pooled</th><td>393/434</td><td><u>4.61</u></td><td><strong>39.92</strong></td><td><strong>1.31</strong></td><td><u>1.61</u></td></tr>
+</tbody></table></div>
+<p class="rp-rank"><strong>Best</strong> &nbsp; <u>Second best</u> &nbsp; · &nbsp; ↑ Higher is better &nbsp; ↓ Lower is better</p>
+</div>
+<div class="rp-panel rp-table-panel" id="rp-tab-p2" aria-labelledby="rp-tab-t2" role="tabpanel">
+<p class="rp-finding">The gate reduced the water-write rate from 25.6% to 1.8%. Parallax anchoring raised pose AUC from 72.4% to 92.9%. Acoustic calibration alone raised metric F₁ from 4.2% to 51.6%, and all three together reached 57.2%.</p>
+<div class="rp-scroll" tabindex="0" role="region" aria-label="Ablation"><table class="rift-data">
+<caption><span>Table III. RIFT ablation with fixed DA3 predictions. Full RIFT uses MG, PA, and ASC. Water denotes the raw water-write rate. F₁<sup>ref</sup> uses reference scale. All scores except e<sub>α</sub> are percentages.</span></caption>
+<thead>
+<tr><th scope="col">Configuration</th><th scope="col">Water ↓</th><th scope="col">AUC ↑</th><th scope="col">e<sub>α</sub> ↓</th><th scope="col">F₁<sup>ref</sup> ↑</th><th scope="col">F₁ ↑</th></tr></thead>
+<tbody>
+<tr><th scope="row">Visual baseline</th><td><u>25.6</u></td><td><u>72.4</u></td><td>84.6</td><td>54.0</td><td>4.2</td></tr>
+<tr><th scope="row">MG only</th><td><strong>1.8</strong></td><td><u>72.4</u></td><td>84.6</td><td><strong>60.1</strong></td><td>5.2</td></tr>
+<tr><th scope="row">PA only</th><td><u>25.6</u></td><td><strong>92.9</strong></td><td>84.6</td><td>54.3</td><td>4.2</td></tr>
+<tr><th scope="row">ASC only</th><td><u>25.6</u></td><td><u>72.4</u></td><td><u>7.7</u></td><td>54.0</td><td>51.6</td></tr>
+<tr><th scope="row">MG + PA</th><td><strong>1.8</strong></td><td><strong>92.9</strong></td><td>84.6</td><td><u>60.0</u></td><td>5.2</td></tr>
+<tr><th scope="row">MG + ASC</th><td><strong>1.8</strong></td><td><u>72.4</u></td><td><u>7.7</u></td><td><strong>60.1</strong></td><td><u>56.3</u></td></tr>
+<tr><th scope="row">PA + ASC</th><td><u>25.6</u></td><td><strong>92.9</strong></td><td><strong>7.6</strong></td><td>54.3</td><td>52.8</td></tr>
+<tr class="ours"><th scope="row">RIFT (ours)</th><td><strong>1.8</strong></td><td><strong>92.9</strong></td><td><strong>7.6</strong></td><td><u>60.0</u></td><td><strong>57.2</strong></td></tr>
+</tbody></table></div>
+<p class="rp-rank"><strong>Best</strong> &nbsp; <u>Second best</u> &nbsp; · &nbsp; ↑ Higher is better &nbsp; ↓ Lower is better</p>
+</div>
+<div class="rp-panel rp-table-panel" id="rp-tab-p3" aria-labelledby="rp-tab-t3" role="tabpanel">
+<p class="rp-finding">With the same depths, poses, masks and ranges, acoustic set calibration raised F₁ from 50.52% to 57.05% relative to the cone percentile. Chamfer distance fell to 12.19 cm.</p>
+<div class="rp-scroll" tabindex="0" role="region" aria-label="Scale estimation"><table class="rift-data">
+<caption><span>Table IV. Scale estimation with identical three-beam ranges, DA3 depth, MG, and PA+ on 54 development windows. CD is in centimeters.</span></caption>
+<thead>
+<tr><th scope="col">Estimator</th><th scope="col">e<sub>α</sub> ↓</th><th scope="col">P ↑</th><th scope="col">R ↑</th><th scope="col">F₁ ↑</th><th scope="col">CD ↓</th></tr></thead>
+<tbody>
+<tr><th scope="row">Axis pixel</th><td>58.82</td><td>38.39</td><td>41.19</td><td>38.19</td><td>30.64</td></tr>
+<tr><th scope="row">Footprint median</th><td>60.11</td><td>37.98</td><td>40.53</td><td>37.64</td><td>31.09</td></tr>
+<tr><th scope="row">Cone percentile</th><td>23.09</td><td>49.41</td><td>53.32</td><td>50.52</td><td>42.26</td></tr>
+<tr><th scope="row">With intervals</th><td><u>19.36</u></td><td><u>53.48</u></td><td><u>59.36</u></td><td><u>54.91</u></td><td><u>15.56</u></td></tr>
+<tr><th scope="row">With silence</th><td>25.95</td><td>48.89</td><td>53.10</td><td>50.15</td><td>42.67</td></tr>
+<tr class="ours"><th scope="row">Full ASC (ours)</th><td><strong>7.60</strong></td><td><strong>54.81</strong></td><td><strong>61.52</strong></td><td><strong>57.05</strong></td><td><strong>12.19</strong></td></tr>
+</tbody></table></div>
+<p class="rp-rank"><strong>Best</strong> &nbsp; <u>Second best</u> &nbsp; · &nbsp; ↑ Higher is better &nbsp; ↓ Lower is better</p>
+</div>
+<div class="rp-panel rp-table-panel" id="rp-tab-p4" aria-labelledby="rp-tab-t4" role="tabpanel">
+<p class="rp-finding">The share of large scale errors rose from 1.85% with clean ranges to 5.33% under harsh noise and echo loss.</p>
+<div class="rp-scroll" tabindex="0" role="region" aria-label="Range sensitivity"><table class="rift-data">
+<caption><span>Table V. Range sensitivity of ASC (ours) with 512 draws per window. Lost counts trials with no echo. Mean and P95 summarize e<sub>α</sub>. Tail is the share above 100 log(1.3).</span></caption>
+<thead>
+<tr><th scope="col">Condition</th><th scope="col">Lost</th><th scope="col">Mean ↓</th><th scope="col">P95 ↓</th><th scope="col">Tail (%) ↓</th></tr></thead>
+<tbody>
+<tr><th scope="row">Clean</th><td>0</td><td>7.80</td><td>7.80</td><td>1.85</td></tr>
+<tr><th scope="row">Nominal</th><td>0</td><td>7.71</td><td>8.41</td><td>1.74</td></tr>
+<tr><th scope="row">Nominal with loss</th><td>6</td><td>9.33</td><td>14.82</td><td>4.22</td></tr>
+<tr><th scope="row">Harsh with loss</th><td>6</td><td>11.26</td><td>22.18</td><td>5.33</td></tr>
+<tr><th scope="row">Bias −2 cm</th><td>0</td><td>6.59</td><td>7.44</td><td>0.06</td></tr>
+<tr><th scope="row">Bias +2 cm</th><td>0</td><td>9.30</td><td>11.26</td><td>4.30</td></tr>
+</tbody></table></div>
+</div>
+<div class="rp-panel rp-table-panel" id="rp-tab-p5" aria-labelledby="rp-tab-t5" role="tabpanel">
+<p class="rp-finding">On seven pool segments, RIFT reached 55.47% fixed-scale F₁ and a mean scale discrepancy of 1.36%.</p>
+<div class="rp-scroll" tabindex="0" role="region" aria-label="Pool video"><table class="rift-data">
+<caption><span>Table VI. Offline evaluation on pool video. Means over seven segments (128 windows). Sim. and joint denote gate training on simulation alone and on simulated and real images, respectively. e<sub>s</sub>, P, R, and F₁ are percentages. D is in centimeters.</span></caption>
+<colgroup span="1"></colgroup><colgroup span="3"></colgroup><colgroup span="1"></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
+<thead>
+<tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="3">Configuration</th><th scope="col" rowspan="2">e<sub>s</sub> ↓</th><th scope="colgroup" colspan="4">Similarity registration</th><th scope="colgroup" colspan="4">Fixed scale</th></tr>
+<tr><th scope="col">MG</th><th scope="col">Scale</th><th scope="col">Prune</th><th scope="col">P ↑</th><th scope="col">R ↑</th><th scope="col">F₁ ↑</th><th scope="col">D ↓</th><th scope="col">P ↑</th><th scope="col">R ↑</th><th scope="col">F₁ ↑</th><th scope="col">D ↓</th></tr></thead>
+<tbody>
+<tr><th scope="row">DA3</th><td>–</td><td>–</td><td>–</td><td>48.94</td><td>47.59</td><td>47.37</td><td>45.61</td><td>25.75</td><td>26.85</td><td><strong>58.84</strong></td><td>36.42</td><td>48.85</td></tr>
+<tr><th scope="row">VGGT</th><td>–</td><td>–</td><td>–</td><td>40.34</td><td>51.46</td><td><u>51.34</u></td><td>50.42</td><td>70.12</td><td>55.49</td><td>50.24</td><td>51.48</td><td>39.52</td></tr>
+<tr><th scope="row">VGGT-Ω</th><td>–</td><td>–</td><td>–</td><td>46.26</td><td>53.05</td><td><strong>53.90</strong></td><td>52.54</td><td>28.38</td><td>33.93</td><td><u>51.01</u></td><td>40.58</td><td>77.89</td></tr>
+<tr><th scope="row">MapAnything</th><td>–</td><td>–</td><td>–</td><td>87.67</td><td>45.10</td><td>43.87</td><td>43.35</td><td>24.61</td><td>3.12</td><td>13.49</td><td>4.78</td><td>570.08</td></tr>
+<tr><th scope="row">Wat3R</th><td>–</td><td>–</td><td>–</td><td>36.09</td><td>50.45</td><td>50.93</td><td>50.01</td><td>29.21</td><td>52.01</td><td>32.50</td><td>39.65</td><td>22.22</td></tr>
+<tr><th scope="row">CUT3R</th><td>–</td><td>–</td><td>–</td><td>80.64</td><td>44.60</td><td>26.91</td><td>32.62</td><td>13.34</td><td>5.45</td><td>23.02</td><td>8.70</td><td>152.71</td></tr>
+<tr class="ours"><th scope="row">RIFT (ours)</th><td>Sim.</td><td>ASC</td><td>–</td><td><strong>1.36</strong></td><td>81.45</td><td>44.29</td><td><strong>56.55</strong></td><td>6.07</td><td>82.22</td><td>42.79</td><td><strong>55.47</strong></td><td>5.88</td></tr>
+<tr><th scope="row">RIFT variant (ours)</th><td>Sim.</td><td>VSP</td><td>–</td><td><u>8.45</u></td><td>83.91</td><td>42.61</td><td><u>55.92</u></td><td>5.36</td><td>85.38</td><td>42.10</td><td><u>55.31</u></td><td>5.17</td></tr>
+<tr><th scope="row">RIFT variant (ours)</th><td>Joint</td><td>ASC</td><td>–</td><td><strong>1.36</strong></td><td>85.27</td><td>40.86</td><td>54.57</td><td>3.31</td><td>86.58</td><td>39.05</td><td>53.23</td><td>3.11</td></tr>
+<tr><th scope="row">RIFT variant (ours)</th><td>Joint</td><td>VSP</td><td>✓</td><td><u>8.45</u></td><td><strong>89.99</strong></td><td>37.07</td><td>52.03</td><td><strong>2.60</strong></td><td><strong>92.30</strong></td><td>37.06</td><td>52.04</td><td><strong>2.36</strong></td></tr>
+<tr><th scope="row">RIFT variant (ours)</th><td>Joint</td><td>ASC</td><td>✓</td><td><strong>1.36</strong></td><td><u>87.77</u></td><td>38.17</td><td>52.57</td><td><u>2.79</u></td><td><u>89.39</u></td><td>36.84</td><td>51.67</td><td><u>2.58</u></td></tr>
+</tbody></table></div>
+<p class="rp-rank"><strong>Best</strong> &nbsp; <u>Second best</u> &nbsp; · &nbsp; ↑ Higher is better &nbsp; ↓ Lower is better</p>
+</div>
+<div class="rp-panel rp-table-panel" id="rp-tab-p6" aria-labelledby="rp-tab-t6" role="tabpanel">
+<p class="rp-finding">Median gate time was 15.7 ms per eight-frame window. CPU pose refinement took the most time.</p>
+<div class="rp-scroll" tabindex="0" role="region" aria-label="Runtime"><table class="rift-data">
+<caption><span>Table VII. Gate accuracy and incremental time on pool video.</span></caption>
+<thead>
+<tr><th scope="col">Gate</th><th scope="col">Params (M) ↓</th><th scope="col">Water (%) ↓</th><th scope="col">Time (ms) ↓</th></tr></thead>
+<tbody>
+<tr class="ours"><th scope="row">MG, sim. (ours)</th><td><strong>1.3</strong></td><td>43.0</td><td><u>12.7</u></td></tr>
+<tr class="ours"><th scope="row">MG, joint (ours)</th><td><strong>1.3</strong></td><td><u>3.4</u></td><td><u>12.7</u></td></tr>
+<tr><th scope="row">RGB U-Net</th><td><u>1.9</u></td><td>4.8</td><td><strong>12.2</strong></td></tr>
+<tr><th scope="row">DINOv2-L, joint</th><td>305.4</td><td><strong>2.3</strong></td><td>54.2</td></tr>
+</tbody></table></div>
+<div class="rp-scroll" tabindex="0" role="region" aria-label="Stage timings"><table class="rift-data">
+<caption><span>Table VII (continued). Median and mean runtimes for each RIFT stage are measured over ten eight-frame windows on an H20 GPU and host CPU.</span></caption>
+<thead>
+<tr><th scope="col">Stage</th><th scope="col">Device</th><th scope="col">Median (ms)</th><th scope="col">Mean (ms)</th></tr></thead>
+<tbody>
+<tr><th scope="row">DA3</th><td>GPU</td><td>207.0</td><td>207.4</td></tr>
+<tr><th scope="row">MG</th><td>GPU</td><td>15.7</td><td>16.2</td></tr>
+<tr><th scope="row">PA+</th><td>CPU</td><td>6091.8</td><td>15516.8</td></tr>
+<tr><th scope="row">ASC</th><td>CPU</td><td>835.2</td><td>882.6</td></tr>
+<tr><th scope="row">Voxel assembly</th><td>CPU</td><td>13.3</td><td>14.8</td></tr>
+</tbody></table></div>
+<p class="rp-rank"><strong>Best</strong> &nbsp; <u>Second best</u> &nbsp; · &nbsp; ↑ Higher is better &nbsp; ↓ Lower is better</p>
+</div>
+</div>
+</section>
+
+</main><footer><div class="wide"><span>RIFT &nbsp; / &nbsp; Underwater robotics</span><a href="https://github.com/rift-mapping/rift-mapping.github.io">Website source ↗</a><a href="#top">Back to top ↑</a></div></footer>
+</body></html>
